@@ -1,0 +1,90 @@
+;
+; lunna.inf
+;
+
+[Version]
+Signature="$WINDOWS NT$"
+Class=Sample ; TODO: edit Class
+ClassGuid={78A1C341-4539-11d3-B88D-00C04FAD5171} ; TODO: edit ClassGuid
+Provider=%ManufacturerName%
+CatalogFile=lunna.cat
+DriverVer = 05/21/2023,17.27.28.161
+PnpLockDown=1
+
+[DestinationDirs]
+DefaultDestDir = 12
+lunna_Device_CoInstaller_CopyFiles = 11
+
+; ================= Class section =====================
+
+[ClassInstall32]
+Addreg=SampleClassReg
+
+[SampleClassReg]
+HKR,,,0,%ClassName%
+HKR,,Icon,,-5
+
+[SourceDisksNames]
+1 = %DiskName%,,,""
+
+[SourceDisksFiles]
+lunna.sys  = 1,,
+;
+
+
+;*****************************************
+; Install Section
+;*****************************************
+
+[Manufacturer]
+%ManufacturerName%=Standard,NTamd64
+
+[Standard.NTamd64]
+%lunna.DeviceDesc%=lunna_Device, Root\lunna ; TODO: edit hw-id
+
+[lunna_Device.NT]
+CopyFiles=Drivers_Dir
+
+[Drivers_Dir]
+lunna.sys
+
+;-------------- Service installation
+[lunna_Device.NT.Services]
+AddService = lunna,%SPSVCINST_ASSOCSERVICE%, lunna_Service_Inst
+
+; -------------- lunna driver install sections
+[lunna_Service_Inst]
+DisplayName    = %lunna.SVCDESC%
+ServiceType    = 1               ; SERVICE_KERNEL_DRIVER
+StartType      = 3               ; SERVICE_DEMAND_START
+ErrorControl   = 1               ; SERVICE_ERROR_NORMAL
+ServiceBinary  = %12%\lunna.sys
+
+;
+;--- lunna_Device Coinstaller installation ------
+;
+
+[lunna_Device.NT.CoInstallers]
+AddReg=lunna_Device_CoInstaller_AddReg
+CopyFiles=lunna_Device_CoInstaller_CopyFiles
+
+[lunna_Device_CoInstaller_AddReg]
+;
+
+
+[lunna_Device_CoInstaller_CopyFiles]
+;
+
+
+[lunna_Device.NT.Wdf]
+KmdfService =  lunna, lunna_wdfsect
+[lunna_wdfsect]
+KmdfLibraryVersion = 1.15
+
+[Strings]
+SPSVCINST_ASSOCSERVICE= 0x00000002
+ManufacturerName="<Your manufacturer name>" ;TODO: Replace with your manufacturer name
+ClassName="Samples" ; TODO: edit ClassName
+DiskName = "lunna Installation Disk"
+lunna.DeviceDesc = "lunna Device"
+lunna.SVCDESC = "lunna Service"
